@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Antifraude.Api/Antifraude.Api.csproj" />
+    <Project Path="src/Antifraude.Application/Antifraude.Application.csproj" />
+    <Project Path="src/Antifraude.Domain/Antifraude.Domain.csproj" />
+    <Project Path="src/Antifraude.Infrastructure.Cache/Antifraude.Infrastructure.Cache.csproj" />
+    <Project Path="src/Antifraude.Infrastructure.ExternalServices/Antifraude.Infrastructure.ExternalServices.csproj" />
+    <Project Path="src/Antifraude.Infrastructure.Persistence/Antifraude.Infrastructure.Persistence.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Antifraude.Tests/Antifraude.Tests.csproj" />
+  </Folder>
+</Solution>

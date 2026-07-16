@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8" />
+<title>Antifraude — Painel de Teste</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --panel-border: #262b36;
+    --text: #e6e8ec;
+    --muted: #8b93a3;
+    --accent: #4f8cff;
+    --verde: #2fbf71;
+    --amarelo: #e0a800;
+    --vermelho: #e5484d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--panel-border);
+  }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  main {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 20px;
+    padding: 20px 28px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--muted);
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 10px 0 4px;
+  }
+  input, select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--panel-border);
+    background: #0d0f13;
+    color: var(--text);
+    font-size: 13px;
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--accent);
+    color: white;
+  }
+  button.secondary { background: #2a2f3a; color: var(--text); }
+  button.danger { background: var(--vermelho); }
+  button.block { width: 100%; margin-top: 12px; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  .cliente-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: 6px;
+    margin-top: 6px;
+    background: #0d0f13;
+    border: 1px solid var(--panel-border);
+    font-size: 13px;
+  }
+  .cliente-item.ativo { border-color: var(--accent); background: #142235; }
+  .cliente-item .nome { cursor: pointer; }
+  .cliente-item .id { color: var(--muted); font-size: 11px; display: block; }
+  .cliente-item button { padding: 3px 8px; font-size: 11px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .presets button { background: #2a2f3a; color: var(--text); }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .badge.Aprovada { background: rgba(47,191,113,.15); color: var(--verde); }
+  .badge.RevisaoManual { background: rgba(224,168,0,.15); color: var(--amarelo); }
+  .badge.Negada { background: rgba(229,72,77,.15); color: var(--vermelho); }
+  .resultado { margin-top: 14px; }
+  .resultado .score { font-size: 28px; font-weight: 700; margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--panel-border); }
+  th { color: var(--muted); font-weight: 600; }
+  .regra { padding: 4px 0; }
+  .regra .peso { color: var(--muted); }
+  .empty { color: var(--muted); font-size: 13px; padding: 8px 0; }
+  .erro { color: var(--vermelho); font-size: 13px; margin-top: 8px; white-space: pre-wrap; }
+  .toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Antifraude — Painel de Teste</h1>
+  <p>Ferramenta local para simular transações contra a Api (sem necessidade de Postman/curl).</p>
+</header>
+
+<main>
+  <div>
+    <div class="card">
+      <h2>Clientes de teste</h2>
+      <p class="empty" style="margin-top:0">Não existe cadastro de cliente na Api — isso é só um gerador de GUIDs guardado no seu navegador, pra você reutilizar o mesmo "cliente" entre chamadas.</p>
+      <label>Nome do cliente</label>
+      <div class="row">
+        <input id="novoClienteNome" placeholder="ex: João Teste" />
+        <button onclick="criarCliente()">Criar</button>
+      </div>
+      <div id="listaClientes"></div>
+    </div>
+
+    <div class="card">
+      <h2>Cenários prontos</h2>
+      <div class="presets">
+        <button onclick="preset('normal')">Transação normal</button>
+        <button onclick="preset('valorAlto')">Valor suspeito</button>
+        <button onclick="preset('viagem')">Viagem impossível</button>
+        <button onclick="dispararRajada()">Rajada (6x)</button>
+      </div>
+      <p class="empty" style="margin-top:0">Os presets preenchem o formulário ao lado; clique em "Analisar" para enviar. Use-os na ordem (normal → valor suspeito → viagem) para ver o histórico do perfil evoluir.</p>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>Analisar transação</h2>
+      <div class="row">
+        <div>
+          <label>Valor</label>
+          <input id="valor" type="number" step="0.01" value="100.00" />
+        </div>
+        <div>
+          <label>Moeda</label>
+          <input id="moeda" value="BRL" />
+        </div>
+      </div>
+      <label>Fingerprint do dispositivo</label>
+      <input id="fingerprint" value="fp-notebook-joao" />
+      <label>IP do dispositivo (país simulado pelo mock de geolocalização)</label>
+      <select id="ip">
+        <option value="192.168.0.2">192.168.0.2 → Brasil (São Paulo)</option>
+        <option value="192.168.0.1">192.168.0.1 → Estados Unidos</option>
+        <option value="1.1.1.1">1.1.1.1 → Portugal</option>
+        <option value="203.0.113.20">203.0.113.20 → Argentina</option>
+        <option value="203.0.113.10">203.0.113.10 → Japão (Tóquio)</option>
+      </select>
+      <label>User agent</label>
+      <input id="userAgent" value="Mozilla/5.0" />
+      <label>Data/hora</label>
+      <input id="dataHora" type="datetime-local" />
+      <button class="block" onclick="analisar()">Analisar transação</button>
+
+      <div id="resultado" class="resultado"></div>
+      <div id="erroAnalise" class="erro"></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="flex:1">Histórico do cliente ativo</h2>
+        <button class="secondary" onclick="carregarHistorico()">Consultar</button>
+      </div>
+      <div id="historico"></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="flex:1">Perfil de risco</h2>
+        <button class="secondary" onclick="reconstruirPerfil()">Reconstruir a partir do histórico</button>
+      </div>
+      <div id="perfil"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+const STORAGE_KEY = "antifraude_clientes_teste";
+
+function carregarClientes() {
+  return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+}
+
+function salvarClientes(lista) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+}
+
+function clienteAtivoId() {
+  return localStorage.getItem("antifraude_cliente_ativo");
+}
+
+function definirClienteAtivo(id) {
+  localStorage.setItem("antifraude_cliente_ativo", id);
+  renderClientes();
+}
+
+function criarCliente() {
+  const nomeInput = document.getElementById("novoClienteNome");
+  const nome = nomeInput.value.trim() || "Cliente sem nome";
+  const lista = carregarClientes();
+  const novo = { id: crypto.randomUUID(), nome };
+  lista.push(novo);
+  salvarClientes(lista);
+  nomeInput.value = "";
+  definirClienteAtivo(novo.id);
+}
+
+function removerCliente(id) {
+  const lista = carregarClientes().filter(c => c.id !== id);
+  salvarClientes(lista);
+  if (clienteAtivoId() === id) {
+    localStorage.removeItem("antifraude_cliente_ativo");
+  }
+  renderClientes();
+}
+
+function renderClientes() {
+  const lista = carregarClientes();
+  const ativo = clienteAtivoId();
+  const container = document.getElementById("listaClientes");
+
+  if (lista.length === 0) {
+    container.innerHTML = '<p class="empty">Nenhum cliente ainda. Crie um acima.</p>';
+    return;
+  }
+
+  container.innerHTML = lista.map(c => `
+    <div class="cliente-item ${c.id === ativo ? 'ativo' : ''}">
+      <span class="nome" onclick="definirClienteAtivo('${c.id}')">
+        ${c.nome}
+        <span class="id">${c.id}</span>
+      </span>
+      <button class="danger" onclick="removerCliente('${c.id}')">remover</button>
+    </div>
+  `).join("");
+}
+
+function exigirClienteAtivo() {
+  const id = clienteAtivoId();
+  if (!id) {
+    alert("Crie e selecione um cliente de teste primeiro.");
+    return null;
+  }
+  return id;
+}
+
+function agoraLocal() {
+  const d = new Date();
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 16);
+}
+
+function preset(tipo) {
+  if (tipo === "normal") {
+    document.getElementById("valor").value = "100.00";
+    document.getElementById("ip").value = "192.168.0.2";
+  } else if (tipo === "valorAlto") {
+    document.getElementById("valor").value = "1000.00";
+    document.getElementById("ip").value = "192.168.0.2";
+  } else if (tipo === "viagem") {
+    document.getElementById("valor").value = "150.00";
+    document.getElementById("ip").value = "203.0.113.10";
+  }
+  document.getElementById("dataHora").value = agoraLocal();
+}
+
+async function analisar() {
+  const clienteId = exigirClienteAtivo();
+  if (!clienteId) return;
+
+  const body = {
+    clienteId,
+    valor: parseFloat(document.getElementById("valor").value),
+    moeda: document.getElementById("moeda").value,
+    dispositivoFingerprint: document.getElementById("fingerprint").value,
+    dispositivoIp: document.getElementById("ip").value,
+    dispositivoUserAgent: document.getElementById("userAgent").value,
+    dataHora: new Date(document.getElementById("dataHora").value).toISOString(),
+  };
+
+  const resultadoEl = document.getElementById("resultado");
+  const erroEl = document.getElementById("erroAnalise");
+  erroEl.textContent = "";
+  resultadoEl.innerHTML = '<p class="empty">Analisando...</p>';
+
+  try {
+    const resposta = await fetch("/api/transacoes/analisar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+
+    if (!resposta.ok) {
+      const texto = await resposta.text();
+      throw new Error(`HTTP ${resposta.status}\n${texto}`);
+    }
+
+    const dados = await resposta.json();
+    renderResultado(dados);
+  } catch (e) {
+    resultadoEl.innerHTML = "";
+    erroEl.textContent = e.message;
+  }
+}
+
+function renderResultado(dados) {
+  const regras = dados.regrasDisparadas.length
+    ? dados.regrasDisparadas.map(r => `
+        <div class="regra">
+          <strong>${r.nome}</strong> <span class="peso">(peso ${r.peso})</span><br/>
+          <span class="empty">${r.descricao}</span>
+        </div>
+      `).join("")
+    : '<p class="empty">Nenhuma regra disparada.</p>';
+
+  document.getElementById("resultado").innerHTML = `
+    <span class="badge ${dados.decisao}">${dados.decisao}</span>
+    <div class="score">Score: ${dados.score}${dados.scoreExterno !== null ? ` <span class="empty" style="font-size:13px">(externo: ${dados.scoreExterno})</span>` : ""}</div>
+    ${regras}
+  `;
+}
+
+async function dispararRajada() {
+  const clienteId = exigirClienteAtivo();
+  if (!clienteId) return;
+
+  const resultadoEl = document.getElementById("resultado");
+  resultadoEl.innerHTML = '<p class="empty">Disparando 6 transações rápidas...</p>';
+
+  let ultima = null;
+  for (let i = 0; i < 6; i++) {
+    const body = {
+      clienteId,
+      valor: 50 + i,
+      moeda: "BRL",
+      dispositivoFingerprint: document.getElementById("fingerprint").value,
+      dispositivoIp: "192.168.0.2",
+      dispositivoUserAgent: "Mozilla/5.0",
+      dataHora: new Date().toISOString(),
+    };
+    const resposta = await fetch("/api/transacoes/analisar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    ultima = await resposta.json();
+  }
+  renderResultado(ultima);
+}
+
+async function carregarHistorico() {
+  const clienteId = exigirClienteAtivo();
+  if (!clienteId) return;
+
+  const container = document.getElementById("historico");
+  container.innerHTML = '<p class="empty">Carregando...</p>';
+
+  const resposta = await fetch(`/api/transacoes/historico/${clienteId}`);
+  const dados = await resposta.json();
+
+  if (!dados.length) {
+    container.innerHTML = '<p class="empty">Nenhuma transação encontrada ainda.</p>';
+    return;
+  }
+
+  container.innerHTML = `
+    <table>
+      <thead>
+        <tr><th>Data</th><th>Valor</th><th>Decisão</th><th>Score</th><th>Regras</th></tr>
+      </thead>
+      <tbody>
+        ${dados.map(t => `
+          <tr>
+            <td>${new Date(t.dataHora).toLocaleString()}</td>
+            <td>${t.moeda} ${t.valor.toFixed(2)}</td>
+            <td><span class="badge ${t.decisao}">${t.decisao}</span></td>
+            <td>${t.score ?? "-"}</td>
+            <td>${t.regrasDisparadas.join(", ") || "-"}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+async function reconstruirPerfil() {
+  const clienteId = exigirClienteAtivo();
+  if (!clienteId) return;
+
+  const container = document.getElementById("perfil");
+  container.innerHTML = '<p class="empty">Reconstruindo...</p>';
+
+  const resposta = await fetch(`/api/perfis-risco/${clienteId}/reconstruir`, { method: "POST" });
+  const dados = await resposta.json();
+
+  container.innerHTML = `
+    <table>
+      <tbody>
+        <tr><th>Valor médio de transações</th><td>${dados.valorMedioTransacoes.toFixed(2)}</td></tr>
+        <tr><th>Dispositivos conhecidos</th><td>${dados.quantidadeDispositivosConhecidos}</td></tr>
+        <tr><th>Países usuais</th><td>${dados.quantidadePaisesUsuais}</td></tr>
+        <tr><th>Última transação em</th><td>${dados.ultimaTransacaoEm ? new Date(dados.ultimaTransacaoEm).toLocaleString() : "-"}</td></tr>
+      </tbody>
+    </table>
+  `;
+}
+
+document.getElementById("dataHora").value = agoraLocal();
+renderClientes();
+</script>
+</body>
+</html>

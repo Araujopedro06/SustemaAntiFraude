@@ -1,0 +1,6 @@
+@Antifraude.Api_HostAddress = http://localhost:5026
+
+GET {{Antifraude.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

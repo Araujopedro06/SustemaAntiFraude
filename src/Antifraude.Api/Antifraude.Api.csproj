@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Antifraude.Domain\Antifraude.Domain.csproj" />
+    <ProjectReference Include="..\Antifraude.Application\Antifraude.Application.csproj" />
+    <ProjectReference Include="..\Antifraude.Infrastructure.Persistence\Antifraude.Infrastructure.Persistence.csproj" />
+    <ProjectReference Include="..\Antifraude.Infrastructure.Cache\Antifraude.Infrastructure.Cache.csproj" />
+    <ProjectReference Include="..\Antifraude.Infrastructure.ExternalServices\Antifraude.Infrastructure.ExternalServices.csproj" />
+  </ItemGroup>
+
+</Project>
