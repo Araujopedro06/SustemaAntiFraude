@@ -2,6 +2,28 @@
 
 Sistema Antifraude em **C# / .NET 8**, estruturado em **DDD Hexagonal (Ports & Adapters)**.
 
+## O que este projeto faz (em linguagem simples)
+
+Imagine que você faz uma compra com seu cartão. Antes de aprovar essa compra, os bancos e empresas de pagamento precisam decidir, em uma fração de segundo, se aquela transação parece legítima ou se pode ser uma fraude (por exemplo, alguém usando seu cartão sem autorização). Esse projeto é um sistema que automatiza essa decisão.
+
+Ele funciona como um "fiscal" que analisa cada transação e aplica um conjunto de regras de suspeita, como:
+
+- **Valor muito acima do normal** para aquele cliente;
+- **Muitas transações em pouco tempo** (possível ataque automatizado);
+- **Mudança geográfica implausível** (ex.: uma compra em São Paulo e, minutos depois, outra em outro país — fisicamente impossível de viajar tão rápido);
+- **Uso de um dispositivo novo**, nunca visto antes para aquele cliente;
+- **Horário fora do padrão** de uso daquele cliente.
+
+Cada regra que "dispara" soma pontos a uma nota de risco (o **score**). No final, o sistema toma uma decisão automática:
+
+- **Aprovada** — score baixo, tudo indica que é legítima;
+- **Revisão manual** — score intermediário, uma pessoa deveria olhar com mais atenção;
+- **Negada** — score alto, forte indício de fraude, transação bloqueada.
+
+Esses limites de pontuação e o peso de cada regra são configuráveis, ou seja, dá para ajustar o quão rígido ou permissivo o sistema é sem precisar mexer no código.
+
+O projeto também guarda um **histórico de comportamento de cada cliente** (o "perfil de risco"), que é o que permite comparar uma nova transação com o que é normal para aquela pessoa especificamente, em vez de aplicar a mesma régua para todo mundo.
+
 ## Arquitetura
 
 A solução é dividida em projetos com uma regra de dependência única: **as camadas internas nunca conhecem as externas**.
